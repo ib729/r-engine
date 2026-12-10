@@ -97,6 +97,18 @@ def test_elixir_reads_the_unspent_share_of_the_bar(fraction: float, elixir: floa
     assert abs(read - elixir) <= 0.5
 
 
+def test_elixir_reads_dark_blue_client_trough() -> None:
+    image = arena_image()
+    rows = slice(BAR.y, BAR.y + BAR.height)
+    trough_bgr = cv2.cvtColor(np.array([[[108, 248, 118]]], dtype=np.uint8), cv2.COLOR_HSV2BGR)[0, 0]
+    fill_bgr = cv2.cvtColor(np.array([[[145, 122, 224]]], dtype=np.uint8), cv2.COLOR_HSV2BGR)[0, 0]
+    image[rows, BAR.x : BAR.x + BAR.width] = trough_bgr
+    image[rows, BAR.x : BAR.x + round(BAR.width * 0.6)] = fill_bgr
+    read = read_elixir(frame_of(image), REGIONS)
+    assert read is not None
+    assert abs(read - 6.0) <= 0.2
+
+
 def test_elixir_is_none_when_the_bar_is_not_on_screen() -> None:
     assert read_elixir(frame_of(np.zeros((HEIGHT, WIDTH, 3), dtype=np.uint8)), REGIONS) is None
     off_frame = replace(REGIONS, elixir_bar=Region(x=WIDTH + 10, y=BAR.y, width=BAR.width, height=BAR.height))

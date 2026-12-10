@@ -12,12 +12,14 @@ import numpy.typing as npt
 from frame import Frame
 from state import HandSlot, TowerHealth
 
-# HSV windows for the magenta elixir fill and the dark trough it rises out of.
+# HSV windows for the magenta elixir fill and the grey or dark-blue trough it rises out of.
 # shortcut: fixed windows, retune them if the client skin or the capture colour profile changes
-_FILL_LOW = (130, 130, 130)
+_FILL_LOW = (130, 110, 130)
 _FILL_HIGH = (170, 255, 255)
 _TROUGH_LOW = (0, 0, 25)
 _TROUGH_HIGH = (179, 90, 110)
+_BLUE_TROUGH_LOW = (100, 120, 80)
+_BLUE_TROUGH_HIGH = (135, 255, 190)
 _BAR_SEEN = 0.6  # share of the bar showing fill or trough; less means we are not in a match
 _TEXT_MIN = 150  # grey level of the white tower numbers
 _DIGIT_SCORE = 0.6
@@ -68,7 +70,10 @@ def read_elixir(frame: Frame, regions: HudRegions) -> float | None:
         return None
     hsv = cv2.cvtColor(crop, cv2.COLOR_BGR2HSV)
     fill = cv2.inRange(hsv, _FILL_LOW, _FILL_HIGH)
-    trough = cv2.inRange(hsv, _TROUGH_LOW, _TROUGH_HIGH)
+    trough = cv2.bitwise_or(
+        cv2.inRange(hsv, _TROUGH_LOW, _TROUGH_HIGH),
+        cv2.inRange(hsv, _BLUE_TROUGH_LOW, _BLUE_TROUGH_HIGH),
+    )
     if np.count_nonzero(fill) + np.count_nonzero(trough) < _BAR_SEEN * fill.size:
         return None
     # Elixir fills left to right, so the rightmost lit column is the level.
