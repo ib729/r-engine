@@ -61,7 +61,8 @@ def undo_letterbox(box: Box, scale: float, pad: tuple[float, float]) -> Box:
     )
 
 
-def _iou(a: Box, b: Box) -> float:
+def iou(a: Box, b: Box) -> float:
+    """Intersection over union of two boxes."""
     width = min(a[2], b[2]) - max(a[0], b[0])
     height = min(a[3], b[3]) - max(a[1], b[1])
     if width <= 0 or height <= 0:
@@ -120,7 +121,7 @@ def decode_yolo_output(
     kept: list[Detection] = []
     for detection in sorted(candidates, key=lambda item: -item.confidence):
         rival = any(
-            other.class_id == detection.class_id and _iou(detection.box, other.box) > _NMS_IOU
+            other.class_id == detection.class_id and iou(detection.box, other.box) > _NMS_IOU
             for other in kept
         )
         if not rival:
@@ -154,13 +155,15 @@ class Detector:
             else model
         )
 
-    def detect(self, frame: Frame, crop: tuple[int, int, int, int]) -> tuple[Detection, ...]:
+    def detect(
+        self, frame: Frame, crop: tuple[int, int, int, int], confidence: float = 0.25
+    ) -> tuple[Detection, ...]:
         """Detect inside the ``x1, y1, x2, y2`` crop and report in frame pixels."""
         x1, y1, x2, y2 = crop
         image, scale, pad = letterbox(frame.image[y1:y2, x1:x2], self._input_size)
         blob = image[:, :, ::-1].transpose(2, 0, 1)[None].astype(np.float32) / 255.0
         output = self._session.run(None, {_INPUT_NAME: blob})[0]
-        return decode_yolo_output(output, scale, pad, self._labels, crop=crop)
+        return decode_yolo_output(output, scale, pad, self._labels, confidence, crop=crop)
 
 
 @dataclass(frozen=True, slots=True)
@@ -205,7 +208,7 @@ class Tracker:
     ) -> tuple[Unit, ...]:
         pairs = sorted(
             (
-                (_iou(track.box, detection.box), track_index, detection_index)
+                (iou(track.box, detection.box), track_index, detection_index)
                 for track_index, track in enumerate(self._tracks)
                 for detection_index, detection in enumerate(detections)
             ),
