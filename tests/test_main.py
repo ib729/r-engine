@@ -7,12 +7,14 @@ import numpy as np
 import pytest
 
 import calibration
+import cards as carddb
 import hud
 import main
 import match_screen
 from actions import CardSpec, Deck
 from frame import Frame
 
+TABLE = carddb.load_cards()
 OFFSCREEN = hud.Region(x=5000, y=5000, width=8, height=8)
 BLUE = (120.0, 255.0, 255.0)
 
@@ -52,6 +54,7 @@ def make_config() -> main.Config:
         ),
         templates={},
         digits=hud.DigitTemplates(digits={}),
+        cards=TABLE,
         model=None,
     )
 
@@ -71,18 +74,18 @@ def test_detector_is_optional() -> None:
     assert make_config().model is None
 
 
-@pytest.mark.parametrize("payload", ['{"name": "knight"}', '["knight"]', '[{"name": 3, "cost": 3}]'])
+@pytest.mark.parametrize("payload", ['{"name": "knight"}', '["not-a-card"]', '[{"name": 3, "cost": 3}]'])
 def test_load_deck_rejects_junk(tmp_path: Path, payload: str) -> None:
     path = tmp_path / "deck.json"
     path.write_text(payload, encoding="utf-8")
     with pytest.raises(SystemExit):
-        _ = main.load_deck(path)
+        _ = main.load_deck(path, TABLE)
 
 
 def test_load_deck_and_hud_read_what_the_config_writes(tmp_path: Path) -> None:
     deck_path = tmp_path / "deck.json"
     _ = deck_path.write_text('[{"name": "knight", "cost": 3, "max_row": 27}]', encoding="utf-8")
-    assert main.load_deck(deck_path).by_name()["knight"].max_row == 27
+    assert main.load_deck(deck_path, TABLE).by_name()["knight"].max_row == 27
     hud_path = tmp_path / "hud.json"
     regions = {name: [1, 2, 3, 4] for name in ("elixir_bar", "own_king", "own_left", "own_right", "enemy_king", "enemy_left", "enemy_right")}
     _ = hud_path.write_text(json.dumps({**regions, "hand": [[1, 2, 3, 4]] * 4}), encoding="utf-8")
@@ -103,3 +106,11 @@ def test_report_command_summarises_a_run(tmp_path: Path) -> None:
     )
     assert main.main(["report", "--run", str(tmp_path)]) == 0
     assert "Batch report" in (tmp_path / "report.md").read_text(encoding="utf-8")
+
+
+def test_load_deck_reads_keys_from_the_card_data(tmp_path: Path) -> None:
+    path = tmp_path / "deck.json"
+    _ = path.write_text('["knight", "arrows"]', encoding="utf-8")
+    deck = main.load_deck(path, TABLE).by_name()
+    assert (deck["knight"].cost, deck["knight"].max_row) == (3, 15)
+    assert (deck["arrows"].cost, deck["arrows"].max_row) == (3, 31)

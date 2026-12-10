@@ -11,6 +11,7 @@ import numpy as np
 import numpy.typing as npt
 
 import calibration
+import cards as carddb
 import hud
 import main
 import match_screen
@@ -162,6 +163,7 @@ def config(model: Detector | None) -> main.Config:
         ),
         templates=TEMPLATES,
         digits=hud.DigitTemplates(digits={}),
+        cards=carddb.load_cards(),
         model=model,
     )
 

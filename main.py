@@ -16,6 +16,7 @@ import numpy as np
 import numpy.typing as npt
 
 import calibration
+import cards as carddb
 import hud
 import match_screen
 import policy
@@ -26,6 +27,7 @@ from actions import CardSpec, Deck, Play, PlayOutcome
 from android_input import AdbShell, PlayTransaction
 from capture import V4L2Source
 from detector import Detector, Tracker
+from cards import CardData
 from frame import Frame, FrameSource
 from learned_policy import OnnxPolicy, Session
 from state import BattleState, Pixel, Tile, Unit
@@ -55,25 +57,33 @@ def _region(raw: object, what: str) -> hud.Region:
     return hud.Region(x=int(values[0]), y=int(values[1]), width=int(values[2]), height=int(values[3]))
 
 
-def load_deck(path: Path) -> Deck:
+def load_deck(path: Path, table: Mapping[str, CardData]) -> Deck:
+    """A deck file lists card keys; an object entry keeps its own cost and rows for overrides."""
     raw = _json(path)
     if not isinstance(raw, list):
         raise SystemExit(f"{path}: expected a list of cards")
-    cards: list[CardSpec] = []
+    specs: list[CardSpec] = []
     for item in raw:
+        if isinstance(item, str):
+            card = table.get(item)
+            if card is None:
+                raise SystemExit(f"{path}: unknown card {item!r}, keys are in data/cards.json")
+            specs.append(carddb.spec_for(card))
+            continue
         if not isinstance(item, dict):
-            raise SystemExit(f"{path}: each card is an object")
+            raise SystemExit(f"{path}: each card is a key or an object")
         name = _field(item, "name")
         if not isinstance(name, str):
             raise SystemExit(f"{path}: card name must be a string")
-        spec = CardSpec(
-            name=name,
-            cost=int(_number(_field(item, "cost"), "cost")),
-            min_row=int(_number(item.get("min_row", 0), "min_row")),
-            max_row=int(_number(item.get("max_row", 31), "max_row")),
+        specs.append(
+            CardSpec(
+                name=name,
+                cost=int(_number(_field(item, "cost"), "cost")),
+                min_row=int(_number(item.get("min_row", 0), "min_row")),
+                max_row=int(_number(item.get("max_row", 31), "max_row")),
+            )
         )
-        cards.append(spec)
-    return Deck(cards=tuple(cards))
+    return Deck(cards=tuple(specs))
 
 
 def load_hud(path: Path) -> hud.HudRegions:
@@ -124,6 +134,7 @@ class Config:
     regions: hud.HudRegions
     templates: Mapping[str, npt.NDArray[np.uint8]]
     digits: hud.DigitTemplates
+    cards: Mapping[str, CardData]
     model: Detector | None
 
 
@@ -135,13 +146,16 @@ def load_config(path: Path) -> Config:
     digits_dir = raw.get("digits")
     model = raw.get("model")
     labels = raw.get("labels")
+    cards_path = raw.get("cards")
+    table = carddb.load_cards(base / str(cards_path)) if cards_path else carddb.load_cards()
     return Config(
         profile=calibration.load_profile(base / str(_field(raw, "profile"))),
         signatures=match_screen.load_signatures(base / str(_field(raw, "signatures"))),
-        deck=load_deck(base / str(_field(raw, "deck"))),
+        deck=load_deck(base / str(_field(raw, "deck")), table),
         regions=load_hud(base / str(_field(raw, "hud"))),
         templates=load_images(base / str(_field(raw, "templates")), cv2.IMREAD_COLOR),
         digits=hud.DigitTemplates(digits=load_images(base / str(digits_dir), cv2.IMREAD_GRAYSCALE) if digits_dir else {}),
+        cards=table,
         model=load_detector(base / str(model), labels) if model else None,
     )
 
@@ -278,14 +292,16 @@ def cmd_observe(args: argparse.Namespace) -> int:
 
 
 def _chooser(model: str | None, config: Config) -> Callable[[BattleState, Deck, float], Play | None]:
+    speeds = carddb.speed_table(config.cards) + policy.TACTICS.speeds
+    tactics = dataclasses.replace(policy.TACTICS, speeds=speeds)
     if model is None:
-        return policy.choose_action
+        return lambda state, deck, now: policy.choose_action(state, deck, now, tactics)
     import onnxruntime
 
     # onnxruntime declares a wider run() than the policy needs; the export emits one float32 tensor.
     session = cast(Session, onnxruntime.InferenceSession(model, providers=["CPUExecutionProvider"]))
     learned = OnnxPolicy(session, config.deck)
-    return lambda state, deck, _now: learned(state, deck)
+    return lambda state, deck, now: learned(state, deck)
 
 
 def settle_play(

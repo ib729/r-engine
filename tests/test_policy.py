@@ -56,7 +56,8 @@ def test_threat_lane_splits_on_the_mid_column() -> None:
 
 def test_arrival_seconds_divides_rows_by_kind_speed() -> None:
     assert arrival_seconds(Tile(5, 14), "knight") == 8.0
-    assert arrival_seconds(Tile(5, 12), "hog rider") == 2.0
+    assert arrival_seconds(Tile(5, 12), "hog rider") == 3.0
+    assert arrival_seconds(Tile(5, 12), "Hog-Rider") == 3.0
     assert arrival_seconds(Tile(5, 2), "knight") == 0.0
 
 

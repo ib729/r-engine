@@ -17,11 +17,11 @@ class Tactics:
     """Every tunable number, so a tuning change is an edit here rather than in code."""
 
     speeds: tuple[tuple[str, float], ...] = (
-        ("hog rider", 3.0),
-        ("skeleton", 1.6),
-        ("musketeer", 1.2),
+        ("hog rider", 2.0),
+        ("skeleton", 1.5),
+        ("musketeer", 1.0),
         ("knight", 1.0),
-        ("giant", 1.0),
+        ("giant", 0.75),
     )
     default_speed: float = 1.0
     tower_row: int = 6
@@ -47,8 +47,14 @@ class _Threat:
     arrival: float
 
 
+def _normalise(kind: str) -> str:
+    """Card keys, display names and model labels all reach this module; compare them one way."""
+    return kind.strip().lower().replace("-", " ")
+
+
 def _speed(kind: str, tactics: Tactics) -> float:
-    return next((speed for name, speed in tactics.speeds if name == kind), tactics.default_speed)
+    wanted = _normalise(kind)
+    return next((speed for name, speed in tactics.speeds if _normalise(name) == wanted), tactics.default_speed)
 
 
 def _tower_col(lane: Lane, tactics: Tactics) -> int:
@@ -67,12 +73,12 @@ def arrival_seconds(tile: Tile, kind: str, tactics: Tactics = TACTICS) -> float:
     return max(0, tile.row - tactics.tower_row) / _speed(kind, tactics)
 
 
-def _threat(unit: Unit, now: float) -> _Threat | None:
+def _threat(unit: Unit, now: float, tactics: Tactics) -> _Threat | None:
     """A threat worth answering: an enemy on our half that perception still sees."""
-    lane = threat_lane(unit)
-    if lane is None or unit.tile is None or now - unit.last_seen > TACTICS.stale_after:
+    lane = threat_lane(unit, tactics)
+    if lane is None or unit.tile is None or now - unit.last_seen > tactics.stale_after:
         return None
-    return _Threat(kind=unit.kind, lane=lane, arrival=arrival_seconds(unit.tile, unit.kind))
+    return _Threat(kind=_normalise(unit.kind), lane=lane, arrival=arrival_seconds(unit.tile, unit.kind, tactics))
 
 
 def _cheapest(state: BattleState, deck: Deck, tile: Tile) -> Play | None:
@@ -87,35 +93,35 @@ def _cheapest(state: BattleState, deck: Deck, tile: Tile) -> Play | None:
     return min(legal, key=lambda play: (known[play.card].cost, play.slot), default=None)
 
 
-def _defence_tile(lane: Lane) -> Tile:
+def _defence_tile(lane: Lane, tactics: Tactics) -> Tile:
     """A few tiles in front of the threatened tower, on its enemy-facing side."""
-    return Tile(_tower_col(lane, TACTICS), TACTICS.tower_row + TACTICS.defend_lead)
+    return Tile(_tower_col(lane, tactics), tactics.tower_row + tactics.defend_lead)
 
 
-def _kite(state: BattleState, deck: Deck, threats: list[_Threat]) -> Play | None:
+def _kite(state: BattleState, deck: Deck, threats: list[_Threat], tactics: Tactics) -> Play | None:
     """Centre pull when a kiteable troop is coming, kept above the elixir reserve."""
-    if not any(threat.kind in TACTICS.kiteable for threat in threats):
+    if not any(threat.kind in tactics.kiteable for threat in threats):
         return None
-    tile = Tile(ARENA_COLS // 2, TACTICS.tower_row + TACTICS.kite_distance)
+    tile = Tile(ARENA_COLS // 2, tactics.tower_row + tactics.kite_distance)
     play = _cheapest(state, deck, tile)
     if play is None:
         return None
-    if state.elixir is not None and state.elixir - deck.by_name()[play.card].cost < TACTICS.reserve:
+    if state.elixir is not None and state.elixir - deck.by_name()[play.card].cost < tactics.reserve:
         return None
     return play
 
 
-def choose_action(state: BattleState, deck: Deck, now: float) -> Play | None:
+def choose_action(state: BattleState, deck: Deck, now: float, tactics: Tactics = TACTICS) -> Play | None:
     """Soonest threat answered by the cheapest card, else one centre pull, else wait."""
     if state.screen != "playing":
         return None
-    threats = [threat for unit in state.units if (threat := _threat(unit, now)) is not None]
+    threats = [threat for unit in state.units if (threat := _threat(unit, now, tactics)) is not None]
     if not threats:
         return None
     # Lanes rank by their soonest threat, so the tie-break is (threat time, lane, cost, slot, row, col).
     threat = min(threats, key=lambda t: (t.arrival, _LANE_RANK[t.lane]))
-    defence = _cheapest(state, deck, _defence_tile(threat.lane))
-    if defence is not None and threat.arrival > TACTICS.kite_threshold:
+    defence = _cheapest(state, deck, _defence_tile(threat.lane, tactics))
+    if defence is not None and threat.arrival > tactics.kite_threshold:
         return defence
-    kite = _kite(state, deck, threats)
+    kite = _kite(state, deck, threats, tactics)
     return defence if kite is None else kite
