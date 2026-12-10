@@ -2,6 +2,7 @@
 
 Sources: https://royaleapi.github.io/cr-api-data/json/cards.json (cost, type, key)
 and .../cards_stats.json (per-character walking speed, in tiles per minute).
+The snapshot lags balance changes; "python main.py harvest" reports drift against the live API.
 """
 
 from __future__ import annotations

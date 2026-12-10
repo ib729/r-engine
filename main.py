@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import dataclasses
 import json
+import os
 import time
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
@@ -17,6 +18,7 @@ import numpy.typing as npt
 
 import calibration
 import cards as carddb
+import cr_api
 import hud
 import match_screen
 import policy
@@ -393,6 +395,42 @@ def cmd_run(args: argparse.Namespace) -> int:
     return 0 if batch.stops == 0 else 1
 
 
+def cmd_harvest(args: argparse.Namespace) -> int:
+    """Official API: check our costs, then collect real decks through clan members."""
+    token = os.environ.get("CR_API_TOKEN")
+    if not token:
+        raise SystemExit("CR_API_TOKEN is not set")
+    api = cr_api.Api(cr_api.http_transport(token))
+    table = carddb.load_cards(Path(args.cards) if args.cards else carddb.CARDS)
+    costs = cr_api.card_costs(api)
+    mismatches = cr_api.cost_mismatches(costs, table)
+    harvest = cr_api.harvest(api, args.clans, players_per_clan=args.players)
+    deck = load_deck(Path(args.deck), table)
+    wanted = [table[spec.name].name for spec in deck.cards]
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    payload = {
+        "clans": args.clans,
+        "players_per_clan": args.players,
+        "official_cards": len(costs),
+        "vendored_cards": len(table),
+        "cost_mismatches": list(mismatches),
+        "games": harvest.games,
+        "decks": len(harvest.decks),
+        "deck": wanted,
+        "deck_count": harvest.decks_equal_to(wanted),
+        "top_decks": [{"cards": list(found), "count": count} for found, count in harvest.deck_counts()[:10]],
+        "card_usage": harvest.card_counts(),
+    }
+    (out / "harvest.json").write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    print(f"{harvest.games} games, {len(harvest.decks)} decks, {len(costs)} official cards, "
+          f"{len(mismatches)} cost mismatches")
+    print(f"{wanted[0]} deck seen {payload['deck_count']} times; wrote {out / 'harvest.json'}")
+    for message in mismatches:
+        print(f"  mismatch: {message}")
+    return 0
+
+
 def cmd_report(args: argparse.Namespace) -> int:
     print(report.write_report(Path(args.run)))
     return 0
@@ -478,6 +516,14 @@ def parser() -> argparse.ArgumentParser:
     run.add_argument("--policy-model")
     run.add_argument("--enable-input", action="store_true")
     run.set_defaults(handler=cmd_run)
+
+    harvest = sub.add_parser("harvest", help="official API: check costs and collect real decks")
+    harvest.add_argument("--clans", nargs="+", default=["reddit"])
+    harvest.add_argument("--players", type=int, default=10)
+    harvest.add_argument("--deck", default="decks/hog-2.6.json")
+    harvest.add_argument("--cards", default="")
+    harvest.add_argument("--out", default="artifacts/battlelog")
+    harvest.set_defaults(handler=cmd_harvest)
 
     summary = sub.add_parser("report", help="summarise a run directory")
     summary.add_argument("--run", required=True)
