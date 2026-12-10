@@ -3,10 +3,11 @@ from __future__ import annotations
 import time
 from pathlib import Path
 
+import cv2
 import numpy as np
 import pytest
 
-from capture import LatestFrame, V4L2Source
+from capture import AdbScreencapSource, LatestFrame, V4L2Source
 from frame import Frame, FrameSource
 from recording import FrameStamp, ReplaySource, VideoRecorder, load_frames
 
@@ -108,3 +109,33 @@ def test_replay_rejects_a_run_dir_without_video(tmp_path: Path) -> None:
     (tmp_path / "frames.jsonl").write_text("", encoding="utf-8")
     with pytest.raises(RuntimeError, match="cannot open"):
         ReplaySource(tmp_path)
+
+
+def test_adb_screencap_source_decodes_png_frames(tmp_path: Path) -> None:
+    png = tmp_path / "frame.png"
+    _ = cv2.imwrite(str(png), np.full((90, 160, 3), 77, dtype=np.uint8))
+    adb = tmp_path / "fake-adb"
+    adb.write_text(f'#!/bin/sh\nif [ "$3" = "get-state" ]; then echo device; exit 0; fi\nexec cat "{png}"\n', encoding="utf-8")
+    adb.chmod(0o755)
+
+    source = AdbScreencapSource("serial", adb=str(adb))
+    frame: Frame | None = None
+    for _ in range(200):
+        frame = source.latest()
+        if frame is not None:
+            break
+        time.sleep(0.01)
+    source.close()
+
+    assert frame is not None, "the reader must publish a decoded frame"
+    assert (frame.width, frame.height) == (160, 90)
+    assert int(frame.image[0, 0, 0]) == 77
+    assert source.latest() is None, "a closed source hands out nothing"
+
+
+def test_adb_screencap_source_names_an_unauthorised_device(tmp_path: Path) -> None:
+    adb = tmp_path / "fake-adb"
+    adb.write_text('#!/bin/sh\necho unauthorized\nexit 0\n', encoding="utf-8")
+    adb.chmod(0o755)
+    with pytest.raises(RuntimeError, match="accept the debugging key"):
+        _ = AdbScreencapSource("serial", adb=str(adb))

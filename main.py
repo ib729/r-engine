@@ -27,7 +27,7 @@ import report
 import runner
 from actions import CardSpec, Deck, Play, PlayOutcome
 from android_input import AdbShell, PlayTransaction
-from capture import V4L2Source
+from capture import AdbScreencapSource, V4L2Source
 from detector import Detector, Tracker
 from cards import CardData
 from frame import Frame, FrameSource
@@ -234,7 +234,9 @@ def load_landmarks(path: Path) -> list[tuple[Pixel, Tile]]:
 def cmd_record(args: argparse.Namespace) -> int:
     run_dir = Path(args.out)
     recorder = recording.VideoRecorder(run_dir=run_dir)
-    source = V4L2Source(args.device)
+    source: V4L2Source | AdbScreencapSource = (
+        AdbScreencapSource(args.serial) if args.serial else V4L2Source(args.device)
+    )
     written = 0
     seen = -1
     deadline = time.monotonic() + args.seconds
@@ -481,6 +483,7 @@ def parser() -> argparse.ArgumentParser:
 
     record = sub.add_parser("record", help="record a scrcpy v4l2 stream into a run directory")
     record.add_argument("--device", default="/dev/video0")
+    record.add_argument("--serial", default="", help="take frames from adb instead of a v4l2 device")
     record.add_argument("--seconds", type=float, default=120.0)
     record.add_argument("--out", required=True)
     record.set_defaults(handler=cmd_record)

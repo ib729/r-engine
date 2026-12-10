@@ -1,7 +1,8 @@
-"""Newest-frame capture: one shared slot fed by a scrcpy v4l2 reader thread."""
+"""Newest-frame capture: one shared slot fed by a v4l2 or adb screencap reader thread."""
 
 from __future__ import annotations
 
+import subprocess
 import threading
 import time
 
@@ -75,6 +76,55 @@ class V4L2Source:
                 ok, image = self._capture.read()
                 if not ok:
                     time.sleep(0.05)  # a device that stops delivering must not spin the CPU
+                    continue
+                pixels = np.asarray(image, dtype=np.uint8)
+                self._frames.publish(Frame(seq=seq, timestamp=time.monotonic(), image=pixels))
+                seq += 1
+        except Exception as error:  # a dying reader must not take the process with it
+            self._frames.fail(error)
+
+
+class AdbScreencapSource:
+    """Frames from ``adb exec-out screencap -p``: a few fps, the path that needs no v4l2 sink."""
+
+    def __init__(self, serial: str, adb: str = "adb") -> None:
+        self._command = [adb, "-s", serial, "exec-out", "screencap", "-p"]
+        state = subprocess.run(
+            [adb, "-s", serial, "get-state"], capture_output=True, text=True, timeout=15
+        )
+        if state.stdout.strip() != "device":
+            detail = state.stdout.strip() or state.stderr.strip() or "no answer"
+            raise RuntimeError(f"{serial} is not usable over adb ({detail}); accept the debugging key on the device")
+        self._frames = LatestFrame()
+        self._closed = threading.Event()
+        self._reader = threading.Thread(target=self._read_loop, name="screencap-reader", daemon=True)
+        self._reader.start()
+
+    def latest(self) -> Frame | None:
+        return None if self._closed.is_set() else self._frames.latest()
+
+    def stalled(self, now: float, timeout: float) -> bool:
+        return self._frames.stalled(now, timeout)
+
+    def close(self) -> None:
+        if self._closed.is_set():
+            return
+        self._closed.set()
+        # shortcut: a reader waiting on adb finishes its current call, upgrade if that ever wedges shutdown
+        self._reader.join(timeout=2.0)
+
+    def _read_loop(self) -> None:
+        seq = 0
+        try:
+            while not self._closed.is_set():
+                done = subprocess.run(self._command, capture_output=True, timeout=30)
+                image = (
+                    cv2.imdecode(np.frombuffer(done.stdout, dtype=np.uint8), cv2.IMREAD_COLOR)
+                    if done.returncode == 0
+                    else None
+                )
+                if image is None:
+                    time.sleep(0.2)  # a device that stops decoding must not spin the CPU
                     continue
                 pixels = np.asarray(image, dtype=np.uint8)
                 self._frames.publish(Frame(seq=seq, timestamp=time.monotonic(), image=pixels))
