@@ -239,12 +239,15 @@ def cmd_record(args: argparse.Namespace) -> int:
     )
     written = 0
     seen = -1
-    deadline = time.monotonic() + args.seconds
+    started = time.monotonic()
+    deadline = started + args.seconds
     try:
         while time.monotonic() < deadline:
             frame = source.latest()
             if frame is None or frame.seq == seen:
-                if source.stalled(time.monotonic(), 1.0):
+                now = time.monotonic()
+                # Wait for the reader thread's first frame before declaring a stall.
+                if (seen >= 0 or now - started > 2.0) and source.stalled(now, 1.0):
                     raise SystemExit("capture stalled")
                 time.sleep(0.005)
                 continue
