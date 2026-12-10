@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
 import cards
 import fetch_cards
+import main
 from cards import CardData
 from actions import CardSpec
 
@@ -71,3 +74,14 @@ def test_speed_table_is_keyed_like_a_detector_label_and_skips_the_still() -> Non
         "arrows": CardData(key="arrows", name="Arrows", elixir=3, type="Spell", speed=None),
     }
     assert cards.speed_table(table) == (("hog rider", 2.0),)
+
+
+def test_hog_26_deck_file_matches_the_real_costs() -> None:
+    deck = main.load_deck(Path(__file__).parent.parent / "decks" / "hog-2.6.json", cards.load_cards())
+    assert [spec.name for spec in deck.cards] == [
+        "hog-rider", "musketeer", "ice-golem", "skeletons", "cannon", "fireball", "the-log", "ice-spirit",
+    ]
+    assert sum(spec.cost for spec in deck.cards) / len(deck.cards) == pytest.approx(2.625)
+    rows = {spec.name: spec.max_row for spec in deck.cards}
+    assert (rows["fireball"], rows["the-log"]) == (31, 31), "a spell may be cast anywhere"
+    assert (rows["hog-rider"], rows["cannon"]) == (15, 15), "a troop and a building stay on our half"
