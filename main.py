@@ -365,7 +365,9 @@ def cmd_run(args: argparse.Namespace) -> int:
         state = perception.last
         if state is None:
             raise RuntimeError("send_tap called before any observation")
-        transaction.begin(play, state, shell, calibration.tile_to_pixel(config.profile, play.tile))
+        slot = config.regions.hand[play.slot]
+        slot_point = Pixel(x=slot.x + slot.width / 2, y=slot.y + slot.height / 2)
+        transaction.begin(play, state, shell, calibration.tile_to_pixel(config.profile, play.tile), slot_point)
         return settle_play(transaction, perception, source, state, args.play_timeout, time.monotonic)
 
     try:

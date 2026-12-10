@@ -61,8 +61,10 @@ class PlayTransaction:
     def in_flight(self) -> bool:
         return self._pending is not None
 
-    def begin(self, play: Play, state: BattleState, shell: ShellLike, tap_point: Pixel) -> None:
-        """Record the baseline, then send the one tap that play gets."""
+    def begin(
+        self, play: Play, state: BattleState, shell: ShellLike, tap_point: Pixel, slot_point: Pixel | None = None
+    ) -> None:
+        """Record the baseline, then tap the hand slot (if given) and the target tile."""
         if self._pending is not None:
             raise RuntimeError(f"a play is already in flight: {self._pending.play}")
         # shortcut: started is the observation time, not the tap time, so the timeout runs a frame early
@@ -72,6 +74,8 @@ class PlayTransaction:
             elixir_before=state.elixir,
             hand_before=tuple(slot.card for slot in state.hand),
         )
+        if slot_point is not None:
+            shell.tap(round(slot_point.x), round(slot_point.y))
         shell.tap(round(tap_point.x), round(tap_point.y))
 
     def resolve(self, state: BattleState, now: float, timeout: float) -> PlayOutcome | None:

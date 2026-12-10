@@ -57,6 +57,13 @@ def test_one_tap_per_begin_and_a_second_begin_raises() -> None:
     assert shell.taps == [(120, 641)]
 
 
+def test_begin_taps_hand_slot_before_arena_tile() -> None:
+    shell = FakeShell()
+    transaction = PlayTransaction(DECK)
+    transaction.begin(PLAY, make_state(), shell, TAP, slot_point=Pixel(x=838.0, y=1019.0))
+    assert shell.taps == [(838, 1019), (120, 641)]
+
+
 def test_hand_change_confirms_and_frees_the_slot() -> None:
     shell = FakeShell()
     transaction = PlayTransaction(DECK)
