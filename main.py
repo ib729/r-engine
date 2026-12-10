@@ -372,6 +372,24 @@ def cmd_report(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_train_detector(args: argparse.Namespace) -> int:
+    import train_detector
+
+    if args.step == "train":
+        if not args.data:
+            raise SystemExit("--step train needs --data")
+        print(train_detector.train(Path(args.data), Path(args.out), base=args.base, epochs=args.epochs))
+    elif args.step == "export":
+        if not args.weights:
+            raise SystemExit("--step export needs --weights")
+        print(train_detector.export(Path(args.weights), Path(args.out)))
+    else:
+        if not args.manifest:
+            raise SystemExit("--step evaluate needs --manifest")
+        print(json.dumps(train_detector.evaluate(Path(args.model), Path(args.manifest)), indent=2))
+    return 0
+
+
 def cmd_train_policy(args: argparse.Namespace) -> int:
     import train_policy
 
@@ -438,6 +456,17 @@ def parser() -> argparse.ArgumentParser:
     summary = sub.add_parser("report", help="summarise a run directory")
     summary.add_argument("--run", required=True)
     summary.set_defaults(handler=cmd_report)
+
+    det = sub.add_parser("train-detector", help="train, export or evaluate the battlefield detector")
+    det.add_argument("--step", choices=("train", "export", "evaluate"), required=True)
+    det.add_argument("--data", default="")
+    det.add_argument("--weights", default="")
+    det.add_argument("--model", default="artifacts/detector.onnx")
+    det.add_argument("--manifest", default="")
+    det.add_argument("--out", default="artifacts/detector")
+    det.add_argument("--base", default="yolov8n.pt")
+    det.add_argument("--epochs", type=int, default=60)
+    det.set_defaults(handler=cmd_train_detector)
 
     fit = sub.add_parser("train-policy", help="fit the imitation policy and export ONNX")
     fit.add_argument("--manifest", required=True)
