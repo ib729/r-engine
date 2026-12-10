@@ -244,6 +244,7 @@ def test_one_scripted_match_plays_the_kite_and_confirms_it(tmp_path: Path) -> No
 
     text = Path(report.write_report(tmp_path)).read_text(encoding="utf-8")
     assert "matches completed: 1" in text
+    assert "- stops: 0" in text
     assert "p95" in text
 
 

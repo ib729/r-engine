@@ -26,7 +26,7 @@ def write_report(run_dir: pathlib.Path) -> str:
         "",
         "## recovery",
         f"- recoveries: {_count(events, 'recovery')}",
-        f"- stops: {_count(events, 'stop')}",
+        f"- stops: {_unexpected_stops(events)}",
         f"- reason: {_reason(events)}",
         "",
         "## latency (ms)",
@@ -51,6 +51,13 @@ def _events(run_dir: pathlib.Path) -> list[dict[str, object]]:
             if isinstance(event, dict):
                 events.append(event)
     return events
+
+
+def _unexpected_stops(events: list[dict[str, object]]) -> int:
+    """Stop events that were not a finished batch; the runner always writes one at the end."""
+    return sum(
+        1 for event in events if event.get("event") == "stop" and event.get("reason") != "completed"
+    )
 
 
 def _count(events: list[dict[str, object]], kind: str) -> int:
