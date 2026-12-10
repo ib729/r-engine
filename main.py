@@ -288,6 +288,32 @@ def _chooser(model: str | None, config: Config) -> Callable[[BattleState, Deck, 
     return lambda state, deck, _now: learned(state, deck)
 
 
+def settle_play(
+    transaction: PlayTransaction,
+    perception: Perception,
+    source: FrameSource,
+    started: BattleState,
+    timeout: float,
+    clock: Callable[[], float],
+) -> PlayOutcome:
+    """Poll frames until the play's fate is readable, then trust an unchanged hand."""
+    deadline = clock() + timeout
+    while transaction.in_flight():
+        frame = source.latest()
+        if frame is not None and frame.timestamp > started.timestamp:
+            outcome = transaction.resolve(perception(frame), clock(), timeout)
+            if outcome is not None:
+                return outcome
+        if clock() >= deadline:
+            break
+        time.sleep(0.01)
+    # Nothing new arrived before the deadline, so settle from the last view; an unchanged hand is a rejection.
+    settled = transaction.resolve(
+        dataclasses.replace(perception.last or started, timestamp=clock() + 1e-6), clock(), 0.0
+    )
+    return settled if settled is not None else "unknown"
+
+
 def cmd_run(args: argparse.Namespace) -> int:
     config = load_config(Path(args.config))
     run_dir = Path(args.out)
@@ -317,23 +343,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         if state is None:
             raise RuntimeError("send_tap called before any observation")
         transaction.begin(play, state, shell, calibration.tile_to_pixel(config.profile, play.tile))
-        deadline = time.monotonic() + args.play_timeout
-        while transaction.in_flight():
-            frame = source.latest()
-            if frame is not None and frame.timestamp > state.timestamp:
-                outcome = transaction.resolve(perception(frame), time.monotonic(), args.play_timeout)
-                if outcome is not None:
-                    return outcome
-            if time.monotonic() >= deadline:
-                break
-            time.sleep(0.01)
-        # Nothing new arrived before the deadline, so settle from the last view; an unchanged hand is a rejection.
-        settled = transaction.resolve(
-            dataclasses.replace(perception.last or state, timestamp=time.monotonic() + 1e-6),
-            time.monotonic(),
-            0.0,
-        )
-        return settled if settled is not None else "unknown"
+        return settle_play(transaction, perception, source, state, args.play_timeout, time.monotonic)
 
     try:
         batch = runner.run_batch(
