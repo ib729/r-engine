@@ -8,6 +8,7 @@ import time
 
 import cv2
 import numpy as np
+import numpy.typing as npt
 
 from frame import Frame
 
@@ -84,6 +85,18 @@ class V4L2Source:
             self._frames.fail(error)
 
 
+_PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
+
+
+def _decode_png(payload: bytes) -> npt.NDArray[np.uint8] | None:
+    # adb exec-out merges stderr into stdout, so driver warnings can precede the PNG header.
+    start = payload.find(_PNG_MAGIC)
+    if start == -1:
+        return None
+    image = cv2.imdecode(np.frombuffer(payload[start:], dtype=np.uint8), cv2.IMREAD_COLOR)
+    return None if image is None else np.asarray(image, dtype=np.uint8)
+
+
 class AdbScreencapSource:
     """Frames from ``adb exec-out screencap -p``: a few fps, the path that needs no v4l2 sink."""
 
@@ -118,15 +131,10 @@ class AdbScreencapSource:
         try:
             while not self._closed.is_set():
                 done = subprocess.run(self._command, capture_output=True, timeout=30)
-                image = (
-                    cv2.imdecode(np.frombuffer(done.stdout, dtype=np.uint8), cv2.IMREAD_COLOR)
-                    if done.returncode == 0
-                    else None
-                )
-                if image is None:
+                pixels = _decode_png(done.stdout) if done.returncode == 0 else None
+                if pixels is None:
                     time.sleep(0.2)  # a device that stops decoding must not spin the CPU
                     continue
-                pixels = np.asarray(image, dtype=np.uint8)
                 self._frames.publish(Frame(seq=seq, timestamp=time.monotonic(), image=pixels))
                 seq += 1
         except Exception as error:  # a dying reader must not take the process with it

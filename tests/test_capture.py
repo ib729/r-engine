@@ -133,6 +133,27 @@ def test_adb_screencap_source_decodes_png_frames(tmp_path: Path) -> None:
     assert source.latest() is None, "a closed source hands out nothing"
 
 
+def test_adb_screencap_source_ignores_stderr_prefix_before_png(tmp_path: Path) -> None:
+    png = tmp_path / "frame.png"
+    _ = cv2.imwrite(str(png), np.full((60, 80, 3), 33, dtype=np.uint8))
+    adb = tmp_path / "fake-adb"
+    adb.write_text(
+        f'#!/bin/sh\nif [ "$3" = "get-state" ]; then echo device; exit 0; fi\n'
+        f'printf "/vendor/etc/hwdata/amdgpu.ids: No such file or directory\\n"\n'
+        f'exec cat "{png}"\n',
+        encoding="utf-8",
+    )
+    adb.chmod(0o755)
+
+    source = AdbScreencapSource("serial", adb=str(adb))
+    frame = wait_for(source, 2.0)
+    source.close()
+
+    assert frame is not None
+    assert (frame.width, frame.height) == (80, 60)
+    assert int(frame.image[0, 0, 0]) == 33
+
+
 def test_adb_screencap_source_names_an_unauthorised_device(tmp_path: Path) -> None:
     adb = tmp_path / "fake-adb"
     adb.write_text('#!/bin/sh\necho unauthorized\nexit 0\n', encoding="utf-8")
