@@ -1,0 +1,722 @@
+{
+  "archer-queen": {
+    "elixir": 5,
+    "name": "Archer Queen",
+    "speed": null,
+    "type": "Troop"
+  },
+  "archers": {
+    "elixir": 3,
+    "name": "Archers",
+    "speed": 1.0,
+    "type": "Troop"
+  },
+  "arrows": {
+    "elixir": 3,
+    "name": "Arrows",
+    "speed": null,
+    "type": "Spell"
+  },
+  "baby-dragon": {
+    "elixir": 4,
+    "name": "Baby Dragon",
+    "speed": null,
+    "type": "Troop"
+  },
+  "balloon": {
+    "elixir": 5,
+    "name": "Balloon",
+    "speed": 1.0,
+    "type": "Troop"
+  },
+  "bandit": {
+    "elixir": 3,
+    "name": "Bandit",
+    "speed": 1.5,
+    "type": "Troop"
+  },
+  "barbarian-barrel": {
+    "elixir": 2,
+    "name": "Barbarian Barrel",
+    "speed": null,
+    "type": "Spell"
+  },
+  "barbarian-hut": {
+    "elixir": 6,
+    "name": "Barbarian Hut",
+    "speed": 0.0,
+    "type": "Building"
+  },
+  "barbarians": {
+    "elixir": 5,
+    "name": "Barbarians",
+    "speed": 1.0,
+    "type": "Troop"
+  },
+  "bats": {
+    "elixir": 2,
+    "name": "Bats",
+    "speed": 2.0,
+    "type": "Troop"
+  },
+  "battle-healer": {
+    "elixir": 4,
+    "name": "Battle Healer",
+    "speed": null,
+    "type": "Troop"
+  },
+  "battle-ram": {
+    "elixir": 4,
+    "name": "Battle Ram",
+    "speed": 1.0,
+    "type": "Troop"
+  },
+  "bomb-tower": {
+    "elixir": 4,
+    "name": "Bomb Tower",
+    "speed": 0.0,
+    "type": "Building"
+  },
+  "bomber": {
+    "elixir": 2,
+    "name": "Bomber",
+    "speed": 1.0,
+    "type": "Troop"
+  },
+  "bowler": {
+    "elixir": 5,
+    "name": "Bowler",
+    "speed": 0.75,
+    "type": "Troop"
+  },
+  "cannon": {
+    "elixir": 3,
+    "name": "Cannon",
+    "speed": 0.0,
+    "type": "Building"
+  },
+  "cannon-cart": {
+    "elixir": 5,
+    "name": "Cannon Cart",
+    "speed": 1.0,
+    "type": "Troop"
+  },
+  "clone": {
+    "elixir": 3,
+    "name": "Clone",
+    "speed": null,
+    "type": "Spell"
+  },
+  "dark-prince": {
+    "elixir": 4,
+    "name": "Dark Prince",
+    "speed": 1.0,
+    "type": "Troop"
+  },
+  "dart-goblin": {
+    "elixir": 3,
+    "name": "Dart Goblin",
+    "speed": null,
+    "type": "Troop"
+  },
+  "earthquake": {
+    "elixir": 3,
+    "name": "Earthquake",
+    "speed": null,
+    "type": "Spell"
+  },
+  "electro-dragon": {
+    "elixir": 5,
+    "name": "Electro Dragon",
+    "speed": 1.0,
+    "type": "Troop"
+  },
+  "electro-giant": {
+    "elixir": 7,
+    "name": "Electro Giant",
+    "speed": null,
+    "type": "Troop"
+  },
+  "electro-spirit": {
+    "elixir": 1,
+    "name": "Electro Spirit",
+    "speed": 2.0,
+    "type": "Troop"
+  },
+  "electro-wizard": {
+    "elixir": 4,
+    "name": "Electro Wizard",
+    "speed": 1.5,
+    "type": "Troop"
+  },
+  "elite-barbarians": {
+    "elixir": 6,
+    "name": "Elite Barbarians",
+    "speed": 1.5,
+    "type": "Troop"
+  },
+  "elixir-collector": {
+    "elixir": 6,
+    "name": "Elixir Collector",
+    "speed": 0.0,
+    "type": "Building"
+  },
+  "elixir-golem": {
+    "elixir": 3,
+    "name": "Elixir Golem",
+    "speed": 0.75,
+    "type": "Troop"
+  },
+  "executioner": {
+    "elixir": 5,
+    "name": "Executioner",
+    "speed": 1.0,
+    "type": "Troop"
+  },
+  "fire-spirit": {
+    "elixir": 1,
+    "name": "Fire Spirit",
+    "speed": 2.0,
+    "type": "Troop"
+  },
+  "fireball": {
+    "elixir": 4,
+    "name": "Fireball",
+    "speed": null,
+    "type": "Spell"
+  },
+  "firecracker": {
+    "elixir": 3,
+    "name": "Firecracker",
+    "speed": 1.5,
+    "type": "Troop"
+  },
+  "fisherman": {
+    "elixir": 3,
+    "name": "Fisherman",
+    "speed": 1.0,
+    "type": "Troop"
+  },
+  "flying-machine": {
+    "elixir": 4,
+    "name": "Flying Machine",
+    "speed": null,
+    "type": "Troop"
+  },
+  "freeze": {
+    "elixir": 4,
+    "name": "Freeze",
+    "speed": null,
+    "type": "Spell"
+  },
+  "furnace": {
+    "elixir": 4,
+    "name": "Furnace",
+    "speed": 0.0,
+    "type": "Building"
+  },
+  "giant": {
+    "elixir": 5,
+    "name": "Giant",
+    "speed": 0.75,
+    "type": "Troop"
+  },
+  "giant-skeleton": {
+    "elixir": 6,
+    "name": "Giant Skeleton",
+    "speed": 1.0,
+    "type": "Troop"
+  },
+  "giant-snowball": {
+    "elixir": 2,
+    "name": "Giant Snowball",
+    "speed": null,
+    "type": "Spell"
+  },
+  "goblin-barrel": {
+    "elixir": 3,
+    "name": "Goblin Barrel",
+    "speed": null,
+    "type": "Spell"
+  },
+  "goblin-cage": {
+    "elixir": 4,
+    "name": "Goblin Cage",
+    "speed": 0.0,
+    "type": "Building"
+  },
+  "goblin-drill": {
+    "elixir": 4,
+    "name": "Goblin Drill",
+    "speed": 0.0,
+    "type": "Building"
+  },
+  "goblin-gang": {
+    "elixir": 3,
+    "name": "Goblin Gang",
+    "speed": null,
+    "type": "Troop"
+  },
+  "goblin-giant": {
+    "elixir": 6,
+    "name": "Goblin Giant",
+    "speed": null,
+    "type": "Troop"
+  },
+  "goblin-hut": {
+    "elixir": 5,
+    "name": "Goblin Hut",
+    "speed": 0.0,
+    "type": "Building"
+  },
+  "goblins": {
+    "elixir": 2,
+    "name": "Goblins",
+    "speed": null,
+    "type": "Troop"
+  },
+  "golden-knight": {
+    "elixir": 4,
+    "name": "Golden Knight",
+    "speed": null,
+    "type": "Troop"
+  },
+  "golem": {
+    "elixir": 8,
+    "name": "Golem",
+    "speed": 0.75,
+    "type": "Troop"
+  },
+  "graveyard": {
+    "elixir": 5,
+    "name": "Graveyard",
+    "speed": null,
+    "type": "Spell"
+  },
+  "guards": {
+    "elixir": 3,
+    "name": "Guards",
+    "speed": 1.5,
+    "type": "Troop"
+  },
+  "heal-spirit": {
+    "elixir": 1,
+    "name": "Heal Spirit",
+    "speed": null,
+    "type": "Troop"
+  },
+  "hog-rider": {
+    "elixir": 4,
+    "name": "Hog Rider",
+    "speed": null,
+    "type": "Troop"
+  },
+  "hunter": {
+    "elixir": 4,
+    "name": "Hunter",
+    "speed": 1.0,
+    "type": "Troop"
+  },
+  "ice-golem": {
+    "elixir": 2,
+    "name": "Ice Golem",
+    "speed": null,
+    "type": "Troop"
+  },
+  "ice-spirit": {
+    "elixir": 1,
+    "name": "Ice Spirit",
+    "speed": 2.0,
+    "type": "Troop"
+  },
+  "ice-wizard": {
+    "elixir": 3,
+    "name": "Ice Wizard",
+    "speed": 1.0,
+    "type": "Troop"
+  },
+  "inferno-dragon": {
+    "elixir": 4,
+    "name": "Inferno Dragon",
+    "speed": 1.0,
+    "type": "Troop"
+  },
+  "inferno-tower": {
+    "elixir": 5,
+    "name": "Inferno Tower",
+    "speed": 0.0,
+    "type": "Building"
+  },
+  "knight": {
+    "elixir": 3,
+    "name": "Knight",
+    "speed": 1.0,
+    "type": "Troop"
+  },
+  "lava-hound": {
+    "elixir": 7,
+    "name": "Lava Hound",
+    "speed": 0.75,
+    "type": "Troop"
+  },
+  "lightning": {
+    "elixir": 6,
+    "name": "Lightning",
+    "speed": null,
+    "type": "Spell"
+  },
+  "lumberjack": {
+    "elixir": 4,
+    "name": "Lumberjack",
+    "speed": null,
+    "type": "Troop"
+  },
+  "magic-archer": {
+    "elixir": 4,
+    "name": "Magic Archer",
+    "speed": null,
+    "type": "Troop"
+  },
+  "mega-knight": {
+    "elixir": 7,
+    "name": "Mega Knight",
+    "speed": 1.0,
+    "type": "Troop"
+  },
+  "mega-minion": {
+    "elixir": 3,
+    "name": "Mega Minion",
+    "speed": 1.0,
+    "type": "Troop"
+  },
+  "mighty-miner": {
+    "elixir": 4,
+    "name": "Mighty Miner",
+    "speed": null,
+    "type": "Troop"
+  },
+  "miner": {
+    "elixir": 3,
+    "name": "Miner",
+    "speed": 1.5,
+    "type": "Troop"
+  },
+  "mini-pekka": {
+    "elixir": 4,
+    "name": "Mini P.E.K.K.A",
+    "speed": 1.5,
+    "type": "Troop"
+  },
+  "minion-horde": {
+    "elixir": 5,
+    "name": "Minion Horde",
+    "speed": null,
+    "type": "Troop"
+  },
+  "minions": {
+    "elixir": 3,
+    "name": "Minions",
+    "speed": 1.5,
+    "type": "Troop"
+  },
+  "mirror": {
+    "elixir": 1,
+    "name": "Mirror",
+    "speed": null,
+    "type": "Spell"
+  },
+  "monk": {
+    "elixir": 5,
+    "name": "Monk",
+    "speed": 1.0,
+    "type": "Troop"
+  },
+  "mortar": {
+    "elixir": 4,
+    "name": "Mortar",
+    "speed": 0.0,
+    "type": "Building"
+  },
+  "mother-witch": {
+    "elixir": 4,
+    "name": "Mother Witch",
+    "speed": 1.0,
+    "type": "Troop"
+  },
+  "musketeer": {
+    "elixir": 4,
+    "name": "Musketeer",
+    "speed": 1.0,
+    "type": "Troop"
+  },
+  "night-witch": {
+    "elixir": 4,
+    "name": "Night Witch",
+    "speed": 1.0,
+    "type": "Troop"
+  },
+  "party-hut": {
+    "elixir": 5,
+    "name": "Party Hut",
+    "speed": 0.0,
+    "type": "Building"
+  },
+  "party-rocket": {
+    "elixir": 5,
+    "name": "Party Rocket",
+    "speed": null,
+    "type": "Spell"
+  },
+  "pekka": {
+    "elixir": 7,
+    "name": "P.E.K.K.A",
+    "speed": 0.75,
+    "type": "Troop"
+  },
+  "phoenix": {
+    "elixir": 4,
+    "name": "Phoenix",
+    "speed": 1.0,
+    "type": "Troop"
+  },
+  "poison": {
+    "elixir": 4,
+    "name": "Poison",
+    "speed": null,
+    "type": "Spell"
+  },
+  "prince": {
+    "elixir": 5,
+    "name": "Prince",
+    "speed": 1.0,
+    "type": "Troop"
+  },
+  "princess": {
+    "elixir": 3,
+    "name": "Princess",
+    "speed": 1.0,
+    "type": "Troop"
+  },
+  "rage": {
+    "elixir": 2,
+    "name": "Rage",
+    "speed": null,
+    "type": "Spell"
+  },
+  "raging-prince": {
+    "elixir": 5,
+    "name": "Raging Prince",
+    "speed": null,
+    "type": "Troop"
+  },
+  "ram-rider": {
+    "elixir": 5,
+    "name": "Ram Rider",
+    "speed": null,
+    "type": "Troop"
+  },
+  "rascals": {
+    "elixir": 5,
+    "name": "Rascals",
+    "speed": null,
+    "type": "Troop"
+  },
+  "rocket": {
+    "elixir": 6,
+    "name": "Rocket",
+    "speed": null,
+    "type": "Spell"
+  },
+  "royal-delivery": {
+    "elixir": 3,
+    "name": "Royal Delivery",
+    "speed": null,
+    "type": "Spell"
+  },
+  "royal-ghost": {
+    "elixir": 3,
+    "name": "Royal Ghost",
+    "speed": 1.5,
+    "type": "Troop"
+  },
+  "royal-giant": {
+    "elixir": 6,
+    "name": "Royal Giant",
+    "speed": 0.75,
+    "type": "Troop"
+  },
+  "royal-hogs": {
+    "elixir": 5,
+    "name": "Royal Hogs",
+    "speed": 2.0,
+    "type": "Troop"
+  },
+  "royal-recruits": {
+    "elixir": 7,
+    "name": "Royal Recruits",
+    "speed": null,
+    "type": "Troop"
+  },
+  "santa-hog-rider": {
+    "elixir": 5,
+    "name": "Santa Hog Rider",
+    "speed": null,
+    "type": "Troop"
+  },
+  "skeleton-army": {
+    "elixir": 3,
+    "name": "Skeleton Army",
+    "speed": null,
+    "type": "Troop"
+  },
+  "skeleton-barrel": {
+    "elixir": 3,
+    "name": "Skeleton Barrel",
+    "speed": null,
+    "type": "Troop"
+  },
+  "skeleton-dragons": {
+    "elixir": 4,
+    "name": "Skeleton Dragons",
+    "speed": 1.5,
+    "type": "Troop"
+  },
+  "skeleton-king": {
+    "elixir": 4,
+    "name": "Skeleton King",
+    "speed": null,
+    "type": "Troop"
+  },
+  "skeletons": {
+    "elixir": 1,
+    "name": "Skeletons",
+    "speed": 1.5,
+    "type": "Troop"
+  },
+  "sparky": {
+    "elixir": 6,
+    "name": "Sparky",
+    "speed": 0.75,
+    "type": "Troop"
+  },
+  "spear-goblins": {
+    "elixir": 2,
+    "name": "Spear Goblins",
+    "speed": 2.0,
+    "type": "Troop"
+  },
+  "super-archers": {
+    "elixir": 3,
+    "name": "Super Archers",
+    "speed": null,
+    "type": "Troop"
+  },
+  "super-ice-golem": {
+    "elixir": 4,
+    "name": "Super Ice Golem",
+    "speed": null,
+    "type": "Troop"
+  },
+  "super-lava-hound": {
+    "elixir": 8,
+    "name": "Super Lava Hound",
+    "speed": 0.75,
+    "type": "Troop"
+  },
+  "super-magic-archer": {
+    "elixir": 5,
+    "name": "Super Magic Archer",
+    "speed": null,
+    "type": "Troop"
+  },
+  "super-mini-pekka": {
+    "elixir": 5,
+    "name": "Super Mini P.E.K.K.A",
+    "speed": null,
+    "type": "Troop"
+  },
+  "super-witch": {
+    "elixir": 6,
+    "name": "Super Witch",
+    "speed": null,
+    "type": "Troop"
+  },
+  "terry": {
+    "elixir": 4,
+    "name": "Terry",
+    "speed": null,
+    "type": "Troop"
+  },
+  "tesla": {
+    "elixir": 4,
+    "name": "Tesla",
+    "speed": 0.0,
+    "type": "Building"
+  },
+  "the-log": {
+    "elixir": 2,
+    "name": "The Log",
+    "speed": null,
+    "type": "Spell"
+  },
+  "three-musketeers": {
+    "elixir": 9,
+    "name": "Three Musketeers",
+    "speed": null,
+    "type": "Troop"
+  },
+  "tombstone": {
+    "elixir": 3,
+    "name": "Tombstone",
+    "speed": 0.0,
+    "type": "Building"
+  },
+  "tornado": {
+    "elixir": 3,
+    "name": "Tornado",
+    "speed": null,
+    "type": "Spell"
+  },
+  "valkyrie": {
+    "elixir": 4,
+    "name": "Valkyrie",
+    "speed": 1.0,
+    "type": "Troop"
+  },
+  "wall-breakers": {
+    "elixir": 2,
+    "name": "Wall Breakers",
+    "speed": null,
+    "type": "Troop"
+  },
+  "witch": {
+    "elixir": 5,
+    "name": "Witch",
+    "speed": 1.0,
+    "type": "Troop"
+  },
+  "wizard": {
+    "elixir": 5,
+    "name": "Wizard",
+    "speed": 1.0,
+    "type": "Troop"
+  },
+  "x-bow": {
+    "elixir": 6,
+    "name": "X-Bow",
+    "speed": 0.0,
+    "type": "Building"
+  },
+  "zap": {
+    "elixir": 2,
+    "name": "Zap",
+    "speed": null,
+    "type": "Spell"
+  },
+  "zappies": {
+    "elixir": 4,
+    "name": "Zappies",
+    "speed": 1.0,
+    "type": "Troop"
+  }
+}
