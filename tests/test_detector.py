@@ -161,3 +161,37 @@ def test_tracker_forgets_a_unit_after_enough_missed_updates() -> None:
     for step in range(10):
         units = tracker.update((), 2.0 + step, to_tile)
     assert units == ()
+
+
+def body(label: str, x: float, y: float, size: float = 60.0) -> Detection:
+    """A tall detection whose floor point sits at (x, y)."""
+    return Detection(
+        class_id=0,
+        label=label,
+        confidence=0.9,
+        box=(x - size / 2, y - size / 2, x + size / 2, y + size / 2),
+        ground=Pixel(x=x, y=y),
+    )
+
+
+def test_tracker_calls_a_troop_that_advanced_toward_us_enemy() -> None:
+    """Row 0 is our end, so a troop whose row fell is theirs even once it stands on our half."""
+    tracker = Tracker()
+    seen: list[tuple[int, str]] = []
+    for step in range(9):
+        units = tracker.update((body("knight", 700, 180 - 10 * step),), 1.0 + step, to_tile)
+        row = units[0].tile.row if units[0].tile else -1
+        seen.append((row, units[0].side))
+    assert seen[0] == (18, "enemy")
+    assert seen[-1] == (10, "enemy"), seen
+
+
+def test_tracker_calls_a_troop_that_advanced_away_own() -> None:
+    tracker = Tracker()
+    seen: list[tuple[int, str]] = []
+    for step in range(9):
+        units = tracker.update((body("knight", 700, 80 + 10 * step),), 1.0 + step, to_tile)
+        row = units[0].tile.row if units[0].tile else -1
+        seen.append((row, units[0].side))
+    assert seen[0] == (8, "own")
+    assert seen[-1] == (16, "own"), seen

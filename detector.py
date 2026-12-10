@@ -176,21 +176,39 @@ class _Track:
     confidence: float
     last_seen: float
     missed: int
+    birth_row: int | None
 
 
-def _observe(detection: Detection, now: float, to_tile: Callable[[Pixel], Tile | None]) -> _Track:
+def _side(tile: Tile | None, birth_row: int | None) -> Side:
+    """Side from where the track came from, because one frame cannot say whose troop it is.
+
+    Row 0 is the own-tower end, so a track whose row fell has advanced toward us and is theirs.
+    shortcut: a track unseen for _MAX_MISSED updates is reborn without its birth row; upgrade if a lost troop ever reads as ours.
+    """
+    if tile is None:
+        return "enemy"
+    if birth_row is not None and tile.row < birth_row:
+        return "enemy"
+    if birth_row is not None and tile.row > birth_row:
+        return "own"
+    return "own" if tile.row < ARENA_ROWS // 2 else "enemy"
+
+
+def _observe(
+    detection: Detection, now: float, to_tile: Callable[[Pixel], Tile | None], birth_row: int | None = None
+) -> _Track:
     tile = to_tile(detection.ground)
-    # Row 0 is the own-tower end, so the own half is the low half.
-    side: Side = "own" if tile is not None and tile.row < ARENA_ROWS // 2 else "enemy"
+    born = birth_row if birth_row is not None else (tile.row if tile is not None else None)
     return _Track(
         kind=detection.label,
-        side=side,
+        side=_side(tile, born),
         box=detection.box,
         pos=detection.ground,
         tile=tile,
         confidence=detection.confidence,
         last_seen=now,
         missed=0,
+        birth_row=born,
     )
 
 
@@ -226,7 +244,11 @@ class Tracker:
                 continue
             matched_tracks.add(track_index)
             matched_detections.add(detection_index)
-            seen.append(_observe(detections[detection_index], now, to_tile))
+            seen.append(
+                _observe(
+                    detections[detection_index], now, to_tile, self._tracks[track_index].birth_row
+                )
+            )
         coasting = [
             replace(track, missed=track.missed + 1)
             for index, track in enumerate(self._tracks)
